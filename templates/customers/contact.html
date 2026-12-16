@@ -1,0 +1,16 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Dados e segurança | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}<section class="wrap page customer-page">
+<a class="customer-back" href="{% url 'customer:home' %}">← Minha conta</a>
+{% include 'customers/notices.html' %}
+<header class="customer-title"><div><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Dados e segurança</h1><p class="subtle">Gerencie seu e-mail de contato e saiba onde trocar sua senha.</p></div></header>
+<div class="customer-grid"><section class="customer-card">
+<p class="eyebrow">DADOS PESSOAIS</p><h2>E-mail de contato</h2><p class="subtle">Opcional. Ele não muda o e-mail cadastrado no Discord e não é usado para entrar na loja.</p>
+<form method="post" class="customer-contact-form">{% csrf_token %}{{ form.non_field_errors }}
+<label for="{{ form.email.id_for_label }}">E-mail</label>
+{{ form.email }}{{ form.email.errors }}
+<p class="customer-micro">O endereço não é verificado pela loja. Para remover, deixe o campo vazio e salve.</p>
+<button class="button primary customer-invite" type="submit">Salvar contato</button></form>
+</section><section class="customer-card"><p class="eyebrow">ACESSO</p><h2>Senha do Discord</h2><p class="subtle">O Discord gerencia sua senha. A Legendaryz não tem acesso a ela e não pode redefini-la.</p><a class="button secondary customer-invite" href="{{ discord_password_help }}" target="_blank" rel="noopener noreferrer">Como trocar a senha no Discord <span aria-hidden="true">↗</span></a></section></div>
+</section>{% endblock %}

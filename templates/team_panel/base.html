@@ -1,0 +1,18 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{% block title %}Gestão da loja{% endblock %} | Legendaryz Network</title><link rel="stylesheet" href="{% static 'shop/site.css' %}"><link rel="stylesheet" href="{% static 'shop/panel.css' %}"><script src="{% static 'shop/panel.js' %}" defer></script></head>
+<body class="control {% block body_class %}{% endblock %}">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+{% block shell %}<div class="cp-shell">
+<aside class="cp-sidebar" aria-label="Navegação do painel">
+<a class="cp-brand" href="{% url 'team_panel:dashboard' %}" aria-label="Painel Legendaryz Network"><img src="{% static 'shop/images/original/logo-legendaryz.png' %}" width="250" height="90" alt="Legendaryz Network"></a>
+<div class="cp-side-label">GESTÃO DA LOJA</div>
+<nav class="cp-nav"><a href="{% url 'team_panel:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}class="cp-nav-active" aria-current="page"{% endif %}><img src="{% static 'shop/icons/header-bag.png' %}" alt="" width="20" height="20"> Produtos</a>{% if perms.customers.view_customerorder %}<a href="{% url 'team_panel:orders' %}" {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}class="cp-nav-active" aria-current="page"{% endif %}><img src="{% static 'shop/icons/feature-payment.png' %}" alt="" width="20" height="20"> Pedidos</a>{% endif %}<a href="{% url 'catalog' %}"><img src="{% static 'shop/icons/arrow.png' %}" alt="" width="20" height="20"> Ver vitrine</a>{% if perms.customers.emergency_unlink_minecraft %}<a href="{% url 'team_panel:minecraft_links' %}" {% if request.resolver_match.url_name == 'minecraft_links' or request.resolver_match.url_name == 'minecraft_unlink' %}class="cp-nav-active" aria-current="page"{% endif %}><img src="{% static 'shop/icons/feature-delivery.png' %}" alt="" width="20" height="20"> Vínculos</a>{% endif %}<a href="{% url 'team_panel:own_password' %}" {% if request.resolver_match.url_name == 'own_password' %}class="cp-nav-active" aria-current="page"{% endif %}><img src="{% static 'shop/icons/feature-payment.png' %}" alt="" width="20" height="20"> Minha senha</a>{% if request.user.is_superuser %}<a href="{% url 'admin:index' %}"><img src="{% static 'shop/icons/feature-payment.png' %}" alt="" width="20" height="20"> Admin Django</a>{% endif %}</nav>
+<div class="cp-side-foot"><span></span> Legendaryz Network</div>
+</aside>
+<div class="cp-workspace">
+<header class="cp-top"><span class="cp-top-label">{% block breadcrumb %}Catálogo / Produtos{% endblock %}</span><div class="cp-session"><img src="{% static 'shop/icons/header-account.png' %}" alt="" width="20" height="20"><span><strong>{{ request.user.get_username }}</strong><small>{% if request.user.is_superuser %}Superadmin{% else %}Gestor da loja{% endif %}</small></span><form method="post" action="{% url 'team_panel:logout' %}">{% csrf_token %}<button type="submit" class="button secondary cp-small">Sair</button></form></div></header>
+<main id="conteudo" class="cp-content">
+{% if messages %}<div class="cp-messages" aria-live="polite">{% for message in messages %}<p class="cp-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}</main>
+</div></div>{% endblock %}
+</body></html>

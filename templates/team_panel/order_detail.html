@@ -1,0 +1,23 @@
+{% extends 'team_panel/base.html' %}
+{% block title %}Detalhes do pedido{% endblock %}{% block breadcrumb %}Vendas / Detalhes do pedido{% endblock %}
+{% block content %}
+<a class="button secondary cp-small" href="{% url 'team_panel:orders' %}">‹ Voltar aos pedidos</a>
+<header class="cp-heading"><div><p class="eyebrow">{% if order.is_test_order %}PEDIDO DE TESTE{% else %}PEDIDO{% endif %}</p><h1>Pedido #{{ order.short_reference }}</h1><p class="subtle">{{ order.created_at|date:"d/m/Y H:i" }}</p></div></header>
+<div class="cp-order-panels">
+<section class="cp-card cp-order-detail"><h2>Itens</h2><ul class="cp-list cp-order-list">{% for item in order.items.all %}<li class="cp-order-row"><div><strong>{{ item.product_name }}</strong><br><small>{{ item.quantity }} × {{ item.unit_price_brl }}</small></div><strong>{{ item.subtotal_brl }}</strong></li>{% empty %}<li class="cp-order-row">Sem itens registrados.</li>{% endfor %}</ul><p>Total: <strong>{{ order.amount_brl }}</strong></p></section>
+<section class="cp-card cp-order-detail"><h2>Pagamento e entrega</h2>
+<dl class="cp-order-summary">
+<div><dt>Discord</dt><dd>{{ order.customer.name }}</dd></div>
+<div><dt>Pagamento</dt><dd>{{ order.get_payment_status_display }}</dd></div>
+{% if order.paid_at %}<div><dt>Confirmado em</dt><dd>{{ order.paid_at|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+<div><dt>Entrega</dt><dd>{{ order.get_delivery_status_display }}</dd></div>
+{% if order.delivery_nickname %}<div><dt>Nick de entrega</dt><dd>{{ order.delivery_nickname }}</dd></div>{% endif %}
+{% if order.checkout_backend %}<div><dt>Ambiente</dt><dd>{% if order.checkout_backend == 'mp_test' %}Mercado Pago de teste{% elif order.checkout_backend == 'mp_orders' %}Homologação Mercado Pago Orders{% elif order.checkout_backend == 'mp_live' %}Mercado Pago de produ&ccedil;&atilde;o{% else %}Simulador local{% endif %}</dd></div>{% endif %}
+</dl>
+{% if can_reconcile %}<form class="cp-payment-check" method="post" action="{% url 'team_panel:order_reconcile' order.reference %}">{% csrf_token %}
+<label for="panel-payment-id">ID do pagamento no Mercado Pago (opcional)</label><input id="panel-payment-id" name="payment_id" maxlength="20" inputmode="numeric" pattern="[0-9]{1,20}">
+<button class="button primary cp-small" type="submit">Consultar pagamento de teste</button>
+<small>O pagamento só muda de status após confirmação pelo Mercado Pago. A entrega não é alterada.</small>
+</form>{% endif %}
+</section></div>
+{% endblock %}

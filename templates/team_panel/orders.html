@@ -1,0 +1,23 @@
+{% extends 'team_panel/base.html' %}
+{% block title %}Pedidos{% endblock %}{% block breadcrumb %}Vendas / Pedidos{% endblock %}
+{% block content %}
+<header class="cp-heading"><div><p class="eyebrow">VENDAS</p><h1>Pedidos</h1><p class="subtle">Acompanhe os pagamentos e o status de entrega sem editar o histórico.</p></div></header>
+<section class="cp-card">
+<form method="get" class="cp-filters" aria-label="Filtrar pedidos">
+<label>Buscar <input name="q" type="search" value="{{ q }}" maxlength="100" placeholder="Pedido, Discord ou nick"></label>
+<label>Pagamento <select name="status"><option value="">Todos</option>{% for key,label in choices %}<option value="{{ key }}" {% if key == payment %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Ambiente <select name="modo"><option value="">Todos</option><option value="test" {% if mode == 'test' %}selected{% endif %}>Teste</option><option value="regular" {% if mode == 'regular' %}selected{% endif %}>Sem marca de teste</option></select></label>
+<button class="button primary" type="submit">Filtrar</button>
+</form>
+<ul class="cp-list cp-order-list">{% for order in orders %}<li class="cp-order-row">
+<div><strong>Pedido #{{ order.short_reference }}</strong><br><small>{{ order.customer.name }} · {{ order.created_at|date:"d/m/Y H:i" }}</small></div>
+<div><strong>{{ order.amount_brl }}</strong><br><small>{{ order.get_payment_status_display }} · {{ order.get_delivery_status_display }}</small></div>
+<div>{% if order.is_test_order %}<span class="cp-order-badge">Teste</span>{% endif %}</div>
+<a class="button secondary cp-small" href="{% url 'team_panel:order_detail' order.reference %}">Ver pedido<span class="skip-order-label"> #{{ order.short_reference }}</span></a>
+</li>{% empty %}<li class="cp-order-row">Nenhum pedido encontrado.</li>{% endfor %}</ul>
+{% if orders.has_other_pages %}<nav class="cp-order-paging" aria-label="Paginação de pedidos">
+{% if orders.has_previous %}<a class="button secondary cp-small" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ orders.previous_page_number }}">Anterior</a>{% endif %}
+<span>Página {{ orders.number }} de {{ orders.paginator.num_pages }}</span>
+{% if orders.has_next %}<a class="button secondary cp-small" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ orders.next_page_number }}">Próxima</a>{% endif %}
+</nav>{% endif %}</section>
+{% endblock %}

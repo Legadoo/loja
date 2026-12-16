@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{% block title %}Legendaryz Network{% endblock %}</title><meta name="description" content="Vitrine da Legendaryz Network. Explore Survival, RankUP, produtos e Cash."><link rel="stylesheet" href="{% static 'shop/site.css' %}"><link rel="stylesheet" href="{% static 'shop/touch-nav.css' %}"><script src="{% static 'shop/site.js' %}?v=loja-oficial-1" defer></script>{% block extra_head %}{% endblock %}</head>
+<body class="storefront">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3.3 10.8 12 3.6l8.7 7.2M5.8 9.3v10.2h4.4v-5.6h3.6v5.6h4.4V9.3"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10.4v9h16v-9M3.4 10.3 5.7 5h12.6l2.3 5.3v.5c0 1.4-1 2.3-2.2 2.3-1 0-1.6-.5-2.2-1.1-.6.7-1.2 1.1-2.1 1.1-1 0-1.6-.5-2.1-1.1-.5.6-1.1 1.1-2.1 1.1-.9 0-1.5-.4-2.1-1.1-.6.6-1.2 1.1-2.2 1.1a2.2 2.2 0 0 1-2.2-2.3zM10 19.4V16h4v3.4"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.8v10.4m2.6-7.4c-.5-.8-1.5-1.2-2.6-1.2-1.4 0-2.4.6-2.4 1.6 0 2.9 4.9.8 4.9 3.4 0 1.1-1 1.8-2.6 1.8-1.1 0-2-.4-2.6-1.2"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></g></symbol></svg>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="{% url 'home' %}" aria-label="Legendaryz Network, início"><img src="{% static 'shop/images/original/logo-legendaryz.png' %}" alt="Legendaryz Network" width="250" height="90"></a>
+<nav class="nav" id="nav" aria-label="Navegação principal">
+{% with page=request.resolver_match.url_name section=request.resolver_match.namespace %}<a {% if page == 'home' and not section %}aria-current="page"{% endif %} href="{% url 'home' %}">Início</a><a {% if page == 'catalog' or page == 'product_detail' %}aria-current="page"{% endif %} href="{% url 'catalog' %}">Loja</a><a {% if page == 'cash' %}aria-current="page"{% endif %} href="{% url 'cash' %}">Comprar Cash</a><a {% if page == 'support' %}aria-current="page"{% endif %} href="{% url 'support' %}">Suporte</a><a {% if page == 'discord' %}aria-current="page"{% endif %} href="{% url 'discord' %}">Discord</a>{% endwith %}
+</nav>
+<div class="top-actions">
+<a class="icon" aria-label="Buscar produtos" href="{% url 'catalog' %}#busca"><img class="pdf-icon" src="{% static 'shop/icons/header-search.png' %}" alt="" aria-hidden="true" width="64" height="64"><span class="touch-search-label" aria-hidden="true">Buscar</span></a>
+<button type="button" class="icon bag" data-dialog="cart" aria-label="Abrir carrinho"><img class="pdf-icon" src="{% static 'shop/icons/header-bag.png' %}" alt="" aria-hidden="true" width="64" height="64"><span id="count" data-cart-count aria-hidden="true" hidden>0</span></button>
+<a class="icon customer-entry" href="{% url 'customer:home' %}" aria-label="Minha conta" {% if request.resolver_match.namespace == 'customer' %}aria-current="page"{% endif %}><img class="pdf-icon" src="{% static 'shop/icons/header-account.png' %}" alt="" aria-hidden="true" width="64" height="64"></a>
+</div></div></header>
+<main id="conteudo">{% block main %}{% endblock %}</main>
+<footer class="footer"><div class="wrap footer-inner"><a class="brand" href="{% url 'home' %}"><img src="{% static 'shop/images/original/logo-legendaryz.png' %}" width="250" height="90" alt="Legendaryz Network"></a><p>Uma nova geração de experiências<br>dentro e fora do jogo.</p><nav aria-label="Mapa do site"><a href="{% url 'home' %}">Início</a><a href="{% url 'catalog' %}">Loja</a><a href="{% url 'cash' %}">Comprar Cash</a><a href="{% url 'support' %}">Suporte</a><a href="{% url 'discord' %}">Discord</a></nav><div class="footer-bottom"><span>© 2026 Legendaryz Network</span><span>Loja oficial da Legendaryz Network</span><a href="{% url 'team_panel:dashboard' %}">Painel da equipe</a></div></div></footer>
+<nav class="touch-nav" aria-label="Navegação da loja em dispositivos móveis">
+<div class="touch-nav-inner">
+{% with page=request.resolver_match.url_name section=request.resolver_match.namespace %}
+<a class="touch-tab" href="{% url 'home' %}" {% if page == 'home' and not section %}aria-current="page"{% endif %}><span class="touch-tab-icon"><svg aria-hidden="true" focusable="false"><use href="#i-home"/></svg></span><span>Início</span></a>
+<a class="touch-tab" href="{% url 'catalog' %}" {% if page == 'catalog' %}aria-current="page"{% elif page == 'product_detail' %}aria-current="true"{% endif %}><span class="touch-tab-icon"><svg aria-hidden="true" focusable="false"><use href="#i-store"/></svg></span><span>Loja</span></a>
+<a class="touch-tab" href="{% url 'cash' %}" {% if page == 'cash' %}aria-current="page"{% endif %}><span class="touch-tab-icon"><svg aria-hidden="true" focusable="false"><use href="#i-cash"/></svg></span><span>Cash</span></a>
+<button class="touch-tab" type="button" data-dialog="cart" aria-haspopup="dialog" aria-controls="cart" aria-expanded="false" aria-label="Abrir carrinho"><span class="touch-tab-icon"><img src="{% static 'shop/icons/header-bag.png' %}" alt="" aria-hidden="true" width="64" height="64"><span class="touch-badge" data-cart-count aria-hidden="true" hidden>0</span></span><span>Carrinho</span></button>
+<button class="touch-tab" type="button" data-dialog="mobile-more" aria-haspopup="dialog" aria-controls="mobile-more" aria-expanded="false" {% if page == 'support' or page == 'discord' or section == 'customer' %}aria-current="true"{% endif %}><span class="touch-tab-icon"><svg aria-hidden="true" focusable="false"><use href="#i-more"/></svg></span><span>Mais</span></button>
+{% endwith %}
+</div>
+</nav>
+<dialog id="mobile-more" class="touch-sheet" aria-labelledby="mobile-more-heading">
+<div class="touch-grip" aria-hidden="true"></div>
+<div class="dialog-head"><div><p class="eyebrow">LEGENDARYZ NETWORK</p><h2 id="mobile-more-heading">Mais opções</h2></div><form method="dialog"><button type="submit" class="icon" aria-label="Fechar menu">×</button></form></div>
+<div class="touch-sheet-links">
+<a href="{% url 'support' %}"><img class="touch-link-icon" src="{% static 'shop/icons/feature-support.png' %}" alt="" aria-hidden="true" width="64" height="64"><span><strong>Suporte</strong><small>Central de ajuda da loja</small></span><span class="touch-chev" aria-hidden="true">›</span></a>
+<a href="{% url 'discord' %}"><img class="touch-link-icon" src="{% static 'shop/icons/discord-avatar.png' %}" alt="" aria-hidden="true" width="64" height="64"><span><strong>Discord</strong><small>Veja a comunidade</small></span><span class="touch-chev" aria-hidden="true">›</span></a>
+<a href="{% url 'customer:home' %}" {% if request.resolver_match.namespace == 'customer' %}aria-current="page"{% endif %}><img class="touch-link-icon" src="{% static 'shop/icons/header-account.png' %}" alt="" aria-hidden="true" width="64" height="64"><span><strong>Minha conta</strong><small>Conecte seu Discord</small></span><span class="touch-chev" aria-hidden="true">›</span></a>
+</div>
+</dialog>
+<dialog id="cart" aria-labelledby="cart-heading"><div class="dialog-head"><h2 id="cart-heading">Seu carrinho</h2><form method="dialog"><button aria-label="Fechar carrinho" class="icon" type="submit">×</button></form></div>{% if checkout_available %}<p class="subtle">Ambiente de teste. Nenhuma cobrança real.</p>{% else %}<p class="subtle">O checkout está indisponível no momento. Você pode salvar os itens no carrinho.</p>{% endif %}<div id="cart-items"></div><p id="cart-total" class="total"></p>{% if checkout_available %}<form id="cart-checkout" method="post" action="{% url 'checkout_start' %}">{% csrf_token %}<input type="hidden" name="items"><p id="cart-limit-note" class="subtle" hidden>O checkout de teste aceita até 20 produtos diferentes por pedido.</p><button type="submit" class="button primary" disabled>Revisar pedido de teste</button></form>{% endif %}<form method="dialog" class="cart-browse"><button type="submit" class="button {% if checkout_available %}secondary{% else %}primary{% endif %}">Continuar explorando</button></form></dialog>
+<p role="status" class="toast" id="feedback" hidden></p>
+</body></html>

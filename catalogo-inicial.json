@@ -1,0 +1,149 @@
+[
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "1.000 Cash",
+      "slug": "cash-1000",
+      "description": "Escolha 1.000 Cash para adicionar à conta.",
+      "price": "17.90",
+      "old_price": null,
+      "category": "cash",
+      "realm": "network",
+      "image": "",
+      "demo_image": "shop/images/cash-1000.jpg",
+      "badge": "",
+      "active": true,
+      "featured": false,
+      "popularity": 10,
+      "cash_amount": 1000,
+      "cash_bonus": 100
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "2.500 Cash",
+      "slug": "cash-2500",
+      "description": "Escolha 2.500 Cash para adicionar à conta.",
+      "price": "39.90",
+      "old_price": null,
+      "category": "cash",
+      "realm": "network",
+      "image": "",
+      "demo_image": "shop/images/cash-2500.jpg",
+      "badge": "Mais vendido",
+      "active": true,
+      "featured": false,
+      "popularity": 20,
+      "cash_amount": 2500,
+      "cash_bonus": 250
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "5.000 Cash",
+      "slug": "cash-5000",
+      "description": "Escolha 5.000 Cash para adicionar à conta.",
+      "price": "69.90",
+      "old_price": null,
+      "category": "cash",
+      "realm": "network",
+      "image": "",
+      "demo_image": "shop/images/cash-5000.jpg",
+      "badge": "",
+      "active": true,
+      "featured": false,
+      "popularity": 30,
+      "cash_amount": 5000,
+      "cash_bonus": 500
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "10.000 Cash",
+      "slug": "cash-10000",
+      "description": "Mais liberdade para desbloquear recursos especiais.",
+      "price": "129.90",
+      "old_price": null,
+      "category": "cash",
+      "realm": "network",
+      "image": "",
+      "demo_image": "shop/images/cash-10000.jpg",
+      "badge": "+1.000 bônus",
+      "active": true,
+      "featured": true,
+      "popularity": 100,
+      "cash_amount": 10000,
+      "cash_bonus": 1000
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "/Fly",
+      "slug": "fly",
+      "description": "Voe livremente e explore novas paisagens no servidor.",
+      "price": "4.99",
+      "old_price": null,
+      "category": "utilitarios",
+      "realm": "survival",
+      "image": "",
+      "demo_image": "shop/images/fly.jpg",
+      "badge": "Mais vendido",
+      "active": true,
+      "featured": true,
+      "popularity": 95,
+      "cash_amount": 0,
+      "cash_bonus": 0
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "VIP Supremo - 30 dias",
+      "slug": "vip-supremo",
+      "description": "Benefícios de demonstração por 30 dias.",
+      "price": "79.99",
+      "old_price": null,
+      "category": "vips",
+      "realm": "rankup",
+      "image": "",
+      "demo_image": "shop/images/vip-supremo.jpg",
+      "badge": "Supremo",
+      "active": true,
+      "featured": true,
+      "popularity": 90,
+      "cash_amount": 0,
+      "cash_bonus": 0
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": null,
+    "fields": {
+      "name": "Pet Allay",
+      "slug": "pet-allay",
+      "description": "Um pequeno companheiro para sua jornada.",
+      "price": "9.99",
+      "old_price": null,
+      "category": "pets",
+      "realm": "survival",
+      "image": "",
+      "demo_image": "shop/images/pet-allay.jpg",
+      "badge": "",
+      "active": true,
+      "featured": true,
+      "popularity": 85,
+      "cash_amount": 0,
+      "cash_bonus": 0
+    }
+  }
+]

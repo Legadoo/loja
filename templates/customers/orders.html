@@ -1,0 +1,11 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Minhas compras | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}<section class="wrap page customer-page"><a class="customer-back" href="{% url 'customer:home' %}">← Minha conta</a>
+<header class="customer-title"><div><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Minhas compras</h1><p class="subtle">Consulte seus pedidos, pagamentos e entregas.</p></div></header>
+<section class="customer-card customer-list"><ul class="customer-order-list">
+{% for order in orders %}<li><a class="customer-order-row" href="{% url 'customer:order_detail' order.reference %}"><span><strong>Pedido #{{ order.short_reference }}</strong><small>{{ order.created_at|date:"d/m/Y" }}{% if order.is_test_order %} · Pedido de teste{% endif %}</small></span><span class="customer-order-amount"><strong>{{ order.amount_brl }}</strong><small>{{ order.get_payment_status_display }} · {{ order.get_delivery_status_display }}</small></span><span class="customer-order-arrow" aria-hidden="true">›</span></a></li>
+{% empty %}<li class="customer-order-empty"><h2>Nenhuma compra ainda</h2><p class="subtle">Seus pedidos aparecerão aqui assim que forem registrados.</p><a class="button secondary customer-invite" href="{% url 'catalog' %}">Explorar a loja</a></li>{% endfor %}
+</ul>
+{% if orders.has_other_pages %}<nav class="customer-paging" aria-label="Páginas de compras">{% if orders.has_previous %}<a class="button secondary" href="?page={{ orders.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ orders.number }} de {{ orders.paginator.num_pages }}</span>{% if orders.has_next %}<a class="button secondary" href="?page={{ orders.next_page_number }}">Próxima →</a>{% endif %}</nav>{% endif %}
+</section></section>{% endblock %}

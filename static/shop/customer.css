@@ -1,0 +1,58 @@
+/* Área do cliente: mesma tipografia, cores e controles da vitrine. */
+.customer-page{max-width:1220px;min-height:62vh}
+.customer-login{border:1px solid #4a355f;border-radius:18px;overflow:hidden;background:#171022;display:grid;grid-template-columns:1fr 1.05fr;box-shadow:0 18px 48px #08050e99;min-height:420px}
+.customer-scene{position:relative;display:flex;align-items:flex-end;padding:clamp(17px,3.6vw,54px);min-width:0;background:#1b0f2b;background-image:linear-gradient(0deg,#100a1d 8%,#160d22b3 52%,#130b2b25 100%),url(images/original/hero-personagem.png),url(images/original/hero-cenario.png);background-repeat:no-repeat;background-size:cover,auto 90%,cover;background-position:center,center 10%,center}
+.customer-scene-title{font-size:clamp(2rem,4.2vw,4.1rem);letter-spacing:-.06em;font-weight:860;line-height:1.02;color:#fff}
+.customer-scene div>p:last-child{margin-top:8px;color:#e5d9ef;font-size:.89rem}
+.customer-login-body{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,5vw,65px);min-width:0}
+.customer-login-body h1,.customer-title h1{font-size:clamp(2.25rem,4.8vw,4.5rem)}
+.customer-login-body form{width:100%;max-width:355px;margin-top:18px}
+.customer-cta{min-width:min(100%,255px);justify-content:flex-start;gap:9px}
+.customer-cta img{width:22px;height:22px;border-radius:5px;flex:none}
+.customer-login-links{display:flex;flex-wrap:wrap;column-gap:15px;row-gap:6px;margin-top:16px;font-size:.82rem;color:#dac3fc}
+.customer-login-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.customer-micro{color:#c5b8d6;font-size:.77rem;margin-top:12px}
+.customer-notices{margin-bottom:15px}
+.customer-notice{background:#221436;border:1px solid #67498b;color:#f4eaff;border-radius:9px;padding:10px 12px;margin-top:13px;font-size:.88rem}
+.customer-notice.error{background:#401d32;border-color:#a95978}.customer-notice.success{background:#163629;border-color:#32805c}.customer-notice.warning{background:#302317;border-color:#8e6b40}
+.customer-title{display:flex;justify-content:space-between;align-items:flex-end;gap:17px;margin-bottom:22px}
+.customer-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.customer-card{background:linear-gradient(140deg,#1d132d,#110f1b);border:1px solid #473359;border-radius:14px;padding:clamp(17px,2.8vw,29px);min-width:0}
+.customer-card h2{font-size:clamp(1.3rem,2.6vw,2.15rem)}
+.customer-profile-row{display:flex;align-items:center;gap:12px;margin:6px 0 15px;overflow-wrap:anywhere}
+.customer-profile-row .subtle{margin-top:4px}
+.customer-avatar{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;overflow:hidden;border:1px solid #875ac0;background:#48206f;color:#fff;font-weight:860;font-size:1.5rem;flex:none;position:relative}
+.customer-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.customer-state{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:20px;padding:4px 9px;margin-top:10px;font-size:.74rem;font-weight:780}
+.customer-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.customer-state.member{background:#153629;color:#b4f2cd;border-color:#378967}
+.customer-state.wait{background:#392a19;color:#ffdfa6;border-color:#86612e}
+.customer-state.unknown{background:#332147;color:#e0c7ff;border-color:#735096}
+.customer-invite{margin-top:13px}
+.customer-orders{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:14px}
+@media(max-width:720px){
+ .customer-login{grid-template-columns:1fr}
+ .customer-scene{min-height:165px;background-size:cover,auto 107%,cover;background-position:center,right 28% top,center}
+ .customer-scene-title{max-width:9em}.customer-scene div>p:last-child{max-width:20em}
+ .customer-grid{grid-template-columns:1fr}
+ .customer-title,.customer-orders{align-items:flex-start;flex-direction:column}
+}
+
+.customer-back{display:inline-block;color:#dbc2ff;font-size:.85rem;font-weight:720;margin-bottom:13px}
+.customer-back:hover{text-decoration:underline;text-underline-offset:4px}
+.customer-link-code{display:block;background:#29203c;border:1px solid #735096;border-radius:9px;color:#f4e8ff;padding:11px 12px;font-size:clamp(.82rem,2.6vw,1.12rem);margin-top:10px;overflow-wrap:anywhere;user-select:all}
+.customer-mc-steps{color:#dacde8;padding-inline-start:20px;font-size:.9rem;line-height:1.55}.customer-mc-steps li+li{margin-top:7px}
+
+.customer-contact-form{margin-top:16px}
+.customer-contact-form label{display:block;font-weight:760;font-size:.9rem;margin-bottom:7px}
+.customer-contact-form input{width:100%;max-width:390px;min-height:45px;padding:9px 11px;border:1px solid #685081;border-radius:8px;background:#100d1a;color:var(--fg);font:inherit}
+.customer-contact-form .errorlist,.customer-card .errorlist{color:#ffb4ca;font-size:.85rem;padding-inline-start:19px}
+.customer-order-list{list-style:none;padding:0;margin:0}.customer-order-list li+li{border-top:1px solid #493959}
+.customer-order-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 14px;align-items:center;gap:8px;padding:12px 1px;overflow-wrap:anywhere}
+a.customer-order-row:hover{color:var(--bright)}.customer-order-row small{display:block;color:#c7b5d5;font-size:.78rem;margin-top:5px}
+.customer-order-amount{text-align:right}.customer-order-arrow{text-align:right;color:#bf8cff;font-size:1.4rem}
+.customer-items{margin-top:9px}.customer-items .customer-order-row{grid-template-columns:minmax(0,1fr) auto}
+.customer-order-summary{margin:8px 0 0}.customer-order-summary div{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-top:1px solid #493959}.customer-order-summary dt{color:#c7b5d5}.customer-order-summary dd{margin:0;text-align:right;font-weight:690}.customer-order-empty{padding:4px 1px}
+.customer-paging{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+
+.customer-payment-details{margin-top:14px;overflow-wrap:anywhere}.customer-payment-details summary{cursor:pointer;color:#dec4ff}.customer-payment-details form{display:grid;gap:8px;margin-top:8px}.customer-payment-details input{min-width:0;width:100%;padding:9px;border:1px solid #634b79;border-radius:8px;background:#160f21;color:#fff}

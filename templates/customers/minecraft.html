@@ -1,0 +1,34 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Vincular Minecraft | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}
+<section class="wrap page customer-page">
+<a class="customer-back" href="{% url 'customer:home' %}">← Minha conta</a>
+<header class="customer-title customer-mc-title"><div><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Vincular Minecraft</h1><p class="subtle">Confirme no jogo qual jogador pertence à sua conta da loja.</p></div></header>
+<div class="customer-grid">
+<section class="customer-card"><p class="eyebrow">PLAYER DA LOJA</p>
+{% if minecraft %}
+<h2>Minecraft vinculado</h2><span class="customer-state member">{{ minecraft.player_name }}</span>
+<p class="subtle">Este é o nick confirmado pelo servidor no momento do vínculo. Seu nome no Minecraft e seu apelido no Discord não foram alterados.</p>
+{% elif not customer %}
+<h2>Entre pelo Discord</h2><p class="subtle">O vínculo será salvo para a conta que está usando na loja.</p><a class="button primary customer-invite" href="{% url 'customer:home' %}">Ir para Minha conta</a>
+{% else %}
+<h2>Confirme dentro do jogo</h2>
+{% if not discord_ok %}<p class="subtle">Confirme sua participação no Discord oficial antes de gerar um código.</p><a class="button secondary customer-invite" href="{% url 'customer:home' %}">Reverificar Discord</a>
+{% elif not bridge_ready %}<p class="subtle">Falta conectar o servidor Minecraft à loja para liberar os códigos.</p><span class="customer-state unknown">Integração pendente</span>
+{% elif code %}
+<p class="subtle">Entre no servidor, faça o login normal do jogo e digite o comando no chat:</p>
+<code class="customer-link-code">/vincular {{ code }}</code>
+<p class="customer-micro">Válido por 10 minutos, uma única vez. Não compartilhe o código.</p>
+<a class="button secondary customer-invite" href="{% url 'customer:minecraft' %}">Conferir se vinculou</a>
+{% else %}
+<p class="subtle">Gere um código e use o comando <code>/vincular</code> depois de autenticar seu jogador.</p>
+<form method="post" action="{% url 'customer:minecraft_issue' %}" class="customer-invite">{% csrf_token %}<button class="button primary" type="submit">Gerar código de vínculo</button></form>
+{% endif %}
+{% endif %}
+{% if message %}<p class="customer-notice info" role="status">{{ message }}</p>{% endif %}
+</section>
+<aside class="customer-card"><p class="eyebrow">PASSO A PASSO</p><h2>Sem mudar nomes</h2><ol class="customer-mc-steps"><li>Entre na loja com Discord e confirme sua participação.</li><li>Gere um código pessoal e entre no servidor Minecraft.</li><li>Confirme dentro do jogo e volte aqui para conferir o nick vinculado.</li></ol><p class="customer-micro">Vincular uma conta não muda o seu apelido nem libera compras ou entregas.</p></aside>
+</div>
+</section>
+{% endblock %}

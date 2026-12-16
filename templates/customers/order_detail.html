@@ -1,0 +1,45 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Detalhes do pedido | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}<section class="wrap page customer-page"><a class="customer-back" href="{% url 'customer:orders' %}">← Minhas compras</a>
+{% if messages %}<div class="customer-notices" aria-live="polite">{% for message in messages %}<p class="customer-notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+{% if checkout_receipt %}{{ checkout_receipt|json_script:"checkout-receipt" }}{% endif %}
+<header class="customer-title"><div><p class="eyebrow">{% if order.is_test_order %}PEDIDO DE TESTE{% else %}DETALHES DA COMPRA{% endif %}</p><h1>Pedido #{{ order.short_reference }}</h1><p class="subtle">{{ order.created_at|date:"d/m/Y" }} às {{ order.created_at|date:"H:i" }}</p></div></header>
+<div class="customer-grid">
+<section class="customer-card"><p class="eyebrow">ITENS DO PEDIDO</p><h2>Produtos</h2><ul class="customer-order-list customer-items">
+{% for item in order.items.all %}<li><div class="customer-order-row"><span><strong>{{ item.product_name }}</strong><small>{{ item.quantity }} × {{ item.unit_price_brl }}</small></span><strong>{{ item.subtotal_brl }}</strong></div></li>
+{% empty %}<li class="customer-order-empty"><p class="subtle">Nenhum item registrado neste pedido.</p></li>{% endfor %}</ul></section>
+<section class="customer-card"><p class="eyebrow">RESUMO</p><h2>{{ order.amount_brl }}</h2><dl class="customer-order-summary">
+<div><dt>Pagamento</dt><dd>{{ order.get_payment_status_display }}</dd></div>
+{% if order.paid_at %}<div><dt>Data do pagamento</dt><dd>{{ order.paid_at|date:"d/m/Y" }} às {{ order.paid_at|date:"H:i" }}</dd></div>{% endif %}
+<div><dt>Entrega</dt><dd>{{ order.get_delivery_status_display }}</dd></div>
+{% if order.delivery_nickname %}<div><dt>Nick de entrega</dt><dd>{{ order.delivery_nickname }}</dd></div>{% endif %}
+</dl>
+{% if order.is_test_order %}
+<p class="customer-micro">Este pedido é de teste. Nenhuma cobrança real ou entrega no Minecraft.</p>
+{% if order.payment_status == 'pending' and show_simulator %}
+  <form method="post" action="{% url 'checkout_simulate' order.reference %}">
+    {% csrf_token %}
+    <button type="submit" name="result" value="approve" class="button primary customer-invite">Simular aprovação</button>
+    <button type="submit" name="result" value="decline" class="button secondary customer-invite">Simular recusa</button>
+  </form>
+{% elif order.payment_status == 'pending' and checkout_mode == 'mp_orders' and order.checkout_backend == 'mp_orders' %}
+  <p class="customer-micro">Homologação Checkout Pro. Use janela anônima, sem entrar em uma conta pessoal, e somente dados de teste.</p>
+  {% if mp_url %}
+  <a href="{{ mp_url }}" class="button primary customer-invite" target="_blank" rel="noopener noreferrer">Abrir checkout de homologação</a>
+  <form method="post" action="{% url 'checkout_mp' order.reference 'consultar' %}">{% csrf_token %}<button class="button secondary customer-invite" type="submit">Consultar homologação</button></form>
+  {% else %}
+  <form method="post" action="{% url 'checkout_mp' order.reference 'preparar' %}">{% csrf_token %}<button class="button primary customer-invite" type="submit">Preparar checkout de homologação</button></form>
+  {% endif %}
+{% elif order.payment_status == 'pending' and checkout_mode == 'mp_test' and order.checkout_backend == 'mp_test' %}
+  {% if mp_url %}
+    <p class="customer-micro">Abra o link em janela anônima, use apenas dados de teste e volte para consultar o pagamento.</p>
+    <a href="{{ mp_url }}" class="button primary customer-invite" target="_blank" rel="noopener noreferrer">Abrir Mercado Pago de teste ↗</a>
+    <form method="post" action="{% url 'checkout_mp' order.reference 'consultar' %}">{% csrf_token %}<button class="button secondary customer-invite" type="submit">Consultar pagamento</button></form>
+    <details class="customer-payment-details"><summary>Já pagou e o pedido não atualizou?</summary><p class="customer-micro">Não faça outro pagamento. Informe o número identificado como <strong>ID do pagamento</strong> ou <strong>Número da operação</strong> no comprovante de teste do Mercado Pago.</p>
+    <form method="post" action="{% url 'checkout_mp' order.reference 'consultar' %}">{% csrf_token %}<label for="customer-payment-id">ID do pagamento</label><input id="customer-payment-id" name="payment_id" required maxlength="20" inputmode="numeric" pattern="[0-9]{1,20}"><button class="button secondary customer-invite" type="submit">Conferir pelo ID</button></form></details>
+  {% else %}
+    <form method="post" action="{% url 'checkout_mp' order.reference 'preparar' %}">{% csrf_token %}<button class="button primary customer-invite" type="submit">Preparar Mercado Pago de teste</button></form>
+  {% endif %}
+{% endif %}{% endif %}
+</section></div></section>{% endblock %}

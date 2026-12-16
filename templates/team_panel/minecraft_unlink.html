@@ -1,0 +1,9 @@
+{% extends 'team_panel/base.html' %}{% block title %}Remover vínculo Minecraft{% endblock %}{% block breadcrumb %}Equipe / Remover vínculo{% endblock %}
+{% block content %}<a class="cp-return" href="{% url 'team_panel:minecraft_links' %}">← Voltar aos vínculos</a>
+<header class="cp-heading"><div><p class="eyebrow">AÇÃO DE EMERGÊNCIA</p><h1>Remover vínculo</h1><p class="subtle">Jogador <strong>{{ link.player_name }}</strong> · Discord <strong>@{{ link.customer.username }}</strong></p></div></header>
+<section class="cp-surface cp-form-card cp-account-tools">
+<p class="cp-message error">A conta precisará vincular o Minecraft novamente antes de uma entrega futura. O Discord e as compras não serão alterados.</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% include 'team_panel/field.html' with field=form.reason %}{% include 'team_panel/field.html' with field=form.confirm %}
+<div class="cp-actions"><a href="{% url 'team_panel:minecraft_links' %}" class="button secondary">Cancelar</a><button type="submit" class="button cp-danger">Confirmar remoção</button></div>
+</form></section>{% endblock %}

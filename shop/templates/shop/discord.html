@@ -1,0 +1,30 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Discord | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/discord.css' %}"><script src="{% static 'shop/discord.js' %}" defer></script>{% endblock %}
+{% block main %}
+<section class="wrap page discord-page" data-discord-status-url="{% url 'discord_status' %}">
+  <div class="discord-intro">
+    <p class="eyebrow">DISCORD OFICIAL</p>
+    <h1>Entre para a comunidade.</h1>
+    <p class="subtle tagline">Faça parte também fora do jogo. Acompanhe novidades, participe dos eventos e converse com outros jogadores.</p>
+    <dl class="discord-stats" aria-label="Presença no Discord">
+      <div data-discord-members hidden><dt>Membros</dt><dd>—</dd></div>
+      <div data-discord-online hidden><dt>Online agora</dt><dd>—</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="button primary" href="{{ discord_channel }}" data-discord-join target="_blank" rel="noopener noreferrer"><span>Abrir no Discord</span> <img class="pdf-icon inline-arrow" src="{% static 'shop/icons/arrow.png' %}" alt="" aria-hidden="true" width="64" height="64"></a>
+    </div>
+    <p class="discord-note subtle" data-discord-note>Já é membro? Abra a Legendaryz no Discord.</p>
+  </div>
+  <aside class="discord-card" aria-label="Comunidade Legendaryz no Discord">
+    <header><img class="pdf-icon discord-avatar" src="{% static 'shop/icons/discord-avatar.png' %}" alt="" width="64" height="64"><div><strong>Legendaryz Network</strong><span>Comunidade da rede</span></div><span class="discord-official">OFICIAL</span></header>
+    <ul>
+      <li><img class="pdf-icon channel-icon" src="{% static 'shop/icons/discord-announcements.png' %}" alt="" width="64" height="64"><div><strong># anúncios</strong><span>Acompanhe novidades e atualizações da network.</span></div></li>
+      <li><img class="pdf-icon channel-icon" src="{% static 'shop/icons/discord-events.png' %}" alt="" width="64" height="64"><div><strong># eventos</strong><span>Fique por dentro das competições e eventos.</span></div></li>
+      <li><img class="pdf-icon channel-icon" src="{% static 'shop/icons/discord-community.png' %}" alt="" width="64" height="64"><div><strong># comunidade</strong><span>Converse com outros jogadores.</span></div></li>
+    </ul>
+    <footer data-discord-state aria-live="polite"><i aria-hidden="true"></i><span>Consultando presença no Discord…</span></footer>
+    <noscript><p class="subtle">Ative JavaScript para consultar a contagem atual.</p></noscript>
+  </aside>
+</section>
+{% endblock %}

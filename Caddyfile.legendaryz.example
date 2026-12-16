@@ -1,0 +1,21 @@
+# Exemplo: adapte dominio, pasta e porta; nao substitua o Caddyfile existente.
+# Use DJANGO_PUBLIC_HOST com o mesmo dominio e DJANGO_TRUST_TLS_PROXY=1.
+# Waitress deve escutar apenas no loopback, na porta interna escolhida.
+loja.example.com {
+	encode zstd gzip
+	header X-Content-Type-Options nosniff
+
+	handle_path /static/* {
+		root * C:/Sites/LegendaryzLoja/staticfiles
+		file_server
+	}
+
+	handle_path /media/produtos/* {
+		root * C:/Sites/LegendaryzLoja/media/produtos
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8091
+	}
+}

@@ -1,0 +1,4 @@
+{% extends 'team_panel/base.html' %}{% load static %}
+{% block title %}Acesso restrito{% endblock %}
+{% block shell %}<main class="cp-denied" id="conteudo"><img src="{% static 'shop/icons/feature-payment.png' %}" alt="" width="64" height="64"><p class="eyebrow">ACESSO RESTRITO</p><h1>Conta sem permissão</h1><p class="subtle">Só gestores da loja e superadministradores podem acessá-lo.</p>
+<div class="actions"><a class="button secondary" href="{% url 'home' %}">Voltar à loja</a>{% if request.user.is_authenticated %}<form method="post" action="{% url 'team_panel:logout' %}">{% csrf_token %}<button class="button primary" type="submit">Sair da conta</button></form>{% endif %}</div></main>{% endblock %}

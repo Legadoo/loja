@@ -1,0 +1,14 @@
+{% extends 'team_panel/base.html' %}{% block title %}Vínculos Minecraft{% endblock %}{% block breadcrumb %}Equipe / Vínculos Minecraft{% endblock %}
+{% block content %}
+<header class="cp-heading"><div><p class="eyebrow">ÁREA DA EQUIPE</p><h1>Vínculos Minecraft</h1><p class="subtle">Use a remoção somente em caso de emergência. Ela não exclui a conta nem o histórico de compras.</p></div></header>
+<section class="cp-surface cp-list"><div class="cp-list-title"><h2>Vínculos ativos</h2></div>
+<form method="get" class="cp-filters"><label class="cp-search"><span class="cp-vh">Buscar por nick ou Discord</span><input type="search" name="q" value="{{ q }}" placeholder="Buscar por nick ou Discord"></label><button type="submit" class="button secondary cp-small">Buscar</button></form>
+<ul class="cp-link-list">
+{% for link in links %}<li><div><strong>{{ link.player_name }}</strong><small>Discord: @{{ link.customer.username }} · Vinculado em {{ link.verified_at|date:"d/m/Y" }}</small></div><a href="{% url 'team_panel:minecraft_unlink' link.pk %}" class="button cp-danger-outline cp-small">Remover vínculo</a></li>
+{% empty %}<li class="cp-empty"><p class="subtle">{% if q %}Nenhum vínculo encontrado para a busca.{% else %}Ainda não há jogadores vinculados.{% endif %}</p></li>{% endfor %}
+</ul>
+{% if links.has_other_pages %}<nav class="cp-pagination" aria-label="Páginas de vínculos">{% if links.has_previous %}<a class="button secondary cp-small" href="?q={{ q|urlencode }}&amp;page={{ links.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ links.number }} de {{ links.paginator.num_pages }}</span>{% if links.has_next %}<a class="button secondary cp-small" href="?q={{ q|urlencode }}&amp;page={{ links.next_page_number }}">Próxima →</a>{% endif %}</nav>{% endif %}
+</section>
+<section class="cp-surface cp-list cp-unlink-history"><div class="cp-list-title"><h2>Remoções recentes</h2></div><ul class="cp-link-list">
+{% for event in history %}<li><div><strong>{{ event.player_name }}</strong><small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.operator_name }}</small><p class="subtle">{{ event.reason }}</p></div></li>{% empty %}<li class="cp-empty"><p class="subtle">Ainda não houve remoções.</p></li>{% endfor %}
+</ul></section>{% endblock %}

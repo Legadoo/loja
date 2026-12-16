@@ -1,0 +1,15 @@
+{% extends 'team_panel/base.html' %}{% load static %}
+{% block title %}Entrar no painel{% endblock %}{% block body_class %}control-login{% endblock %}
+{% block shell %}
+<main class="cp-login-shell" id="conteudo">
+<section class="cp-login-scene" aria-label="Legendaryz Network"><div class="cp-login-intro"><a class="cp-brand" href="{% url 'home' %}"><img src="{% static 'shop/images/original/logo-legendaryz.png' %}" width="250" height="90" alt="Legendaryz Network"></a><p class="eyebrow">ÁREA DA EQUIPE</p><p class="cp-login-display">Gestão da loja.</p><p>Cadastre itens, ajuste preços e escolha o que aparece na vitrine.</p></div></section>
+<section class="cp-login-main"><div class="cp-login-card"><a href="{% url 'home' %}" class="cp-return">← Voltar à loja</a><p class="eyebrow">ACESSO RESTRITO</p><h1>Entrar no painel</h1><p class="subtle">Use a conta de gestor ou superadministrador.</p>
+<form method="post" class="cp-login-form">{% csrf_token %}
+{% if form.non_field_errors %}<div class="cp-message error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% include 'team_panel/field.html' with field=form.username %}
+{% include 'team_panel/field.html' with field=form.password %}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<button type="submit" class="button primary cp-login-submit">Entrar no painel <img class="pdf-icon inline-arrow" src="{% static 'shop/icons/arrow.png' %}" alt="" width="64" height="64"></button>
+</form><p class="cp-login-help">Sem acesso? Peça ao superadministrador para adicionar sua conta ao grupo de gestores.</p>
+</div></section>
+</main>{% endblock %}

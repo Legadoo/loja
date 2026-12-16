@@ -1,0 +1,44 @@
+/* Vitrine LGZ: navegação inferior para telefone e tablet. */
+.touch-nav,.touch-search-label{display:none}
+@media (max-width:1024px),(max-width:1400px) and (pointer:coarse){
+ .storefront{--touch-nav-height:70px;--touch-safe-bottom:env(safe-area-inset-bottom,0px);padding-block-end:calc(var(--touch-nav-height) + var(--touch-safe-bottom));background-attachment:scroll}
+ .storefront .top .nav,.storefront .top-actions button[data-dialog],.storefront .top-actions a.customer-entry{display:none}
+ .storefront .top-inner{min-height:61px;gap:9px}
+ .storefront .top .brand{width:clamp(124px,19vw,166px)}
+ .storefront .top-actions a.icon{display:inline-flex;justify-content:center;gap:7px;min-height:42px;padding:0 10px;font-size:.78rem;font-weight:650;color:#e9ddf5;background:#1a1227;border:1px solid #3d2a51}
+ .storefront .top-actions a.customer-entry{display:none}
+ .touch-search-label{display:inline}
+ .touch-nav{position:fixed;display:block;z-index:14;inset-inline:0;bottom:0;padding:0 max(4px,env(safe-area-inset-right,0px)) var(--touch-safe-bottom) max(4px,env(safe-area-inset-left,0px));background:#110a1a;border-top:1px solid #493167;box-shadow:0 -12px 35px #08040dc7}
+ .touch-nav-inner{width:min(100%,680px);min-height:calc(var(--touch-nav-height) - 1px);margin-inline:auto;padding:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .touch-tab{position:relative;display:flex;min-height:56px;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:2px 1px;color:#d9cce8;background:none;border-radius:10px;font-size:clamp(.67rem,2.25vw,.83rem);font-weight:690;text-align:center;line-height:1.2;white-space:nowrap}
+ .touch-tab-icon{display:grid;place-items:center;width:41px;height:28px;position:relative;border-radius:10px;color:#e7d6fa}
+ .touch-tab-icon svg,.touch-tab-icon img{display:block;width:24px;height:24px;flex:none;object-fit:contain}
+ .touch-tab-icon svg{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+ .touch-tab[aria-current],.touch-tab[aria-expanded="true"]{color:#f4eaff;font-weight:820}
+ .touch-tab[aria-current] .touch-tab-icon,.touch-tab[aria-expanded="true"] .touch-tab-icon{background:linear-gradient(120deg,#402064,#3b1b68);color:#dfbfff;box-shadow:inset 0 0 0 1px #8351b875}
+ .touch-tab[aria-current]::before{content:"";position:absolute;top:0;left:calc(50% - 9px);width:18px;height:2px;border-radius:2px;background:#b47aff}
+ .touch-tab:focus-visible{outline-offset:-2px}
+ .touch-badge{position:absolute;top:-4px;right:-3px;min-width:17px;min-height:17px;padding:2px 3px;border-radius:12px;background:#bd8aff;color:#180b29;font-size:.61rem;font-weight:850;line-height:1.1;text-align:center;box-shadow:0 0 0 2px #170e21}
+ .storefront .toast{bottom:calc(var(--touch-nav-height) + var(--touch-safe-bottom) + 10px)}
+ .storefront #cart,.storefront #mobile-more{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:calc(100dvh - 18px);border-radius:19px 19px 0 0;border-bottom:0;padding:14px max(18px,env(safe-area-inset-right,0px)) calc(18px + var(--touch-safe-bottom)) max(18px,env(safe-area-inset-left,0px));background:#171022}
+ .storefront .dialog-head{gap:14px}
+ .storefront .dialog-head .icon{min-width:44px;min-height:44px}
+ .storefront .dialog-head .eyebrow{font-size:.67rem;margin-bottom:4px}
+ .touch-grip{width:34px;height:4px;border-radius:3px;background:#674e7d;margin:0 auto 13px}
+ .touch-sheet-links{display:grid;gap:7px;margin-top:14px}
+ .touch-sheet-links>a,.touch-sheet-links>button{display:grid;grid-template-columns:25px minmax(0,1fr) 15px;gap:11px;align-items:center;text-align:left;min-height:56px;padding:9px 11px;border-radius:9px;background:#201530;border:1px solid #432c5b;color:#f6edff}
+ .touch-sheet-links strong,.touch-sheet-links small{display:block;line-height:1.2}
+ .touch-sheet-links strong{font-size:.9rem}.touch-sheet-links small{margin-top:3px;color:#d1bbdf;font-size:.75rem}
+ .touch-sheet-links .touch-link-icon{width:23px;height:23px;object-fit:contain;border-radius:4px}
+ .touch-chev{font-size:1.45rem;color:#d9b7ff;text-align:center}
+ .storefront #busca{scroll-margin-block-start:12px}
+}
+@media(max-width:354px){
+ .touch-nav-inner{padding-inline:2px;gap:0}
+ .touch-tab{font-size:.66rem}
+ .touch-tab-icon{width:36px}
+}
+@media(hover:hover) and (max-width:1024px){
+ .touch-tab:hover{background:#2b1b3c}
+ .touch-sheet-links>a:hover,.touch-sheet-links>button:hover{background:#2c1b40}
+}

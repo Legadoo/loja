@@ -1,0 +1,3 @@
+{% if field %}<div class="cp-field{% if field.errors %} cp-invalid{% endif %} {{ field_class|default:'' }}">
+{% if field.field.widget.input_type == 'checkbox' %}<label class="cp-checkbox" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="cp-required" aria-hidden="true"> *</span>{% endif %}</label>{{ field }}{% endif %}
+{% if field.help_text %}<p class="cp-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}{{ field.errors }}</div>{% endif %}

@@ -1,0 +1,52 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Minha conta | Legendaryz Network{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}
+<section class="wrap page customer-page">
+{% if messages %}<div class="customer-notices" aria-live="polite">{% for message in messages %}<p class="customer-notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+{% if not customer %}
+<div class="customer-login">
+<div class="customer-scene"><div><p class="eyebrow">LEGENDARYZ NETWORK</p><p class="customer-scene-title">Sua jornada começa aqui.</p><p>Uma conta para acompanhar seu vínculo com a comunidade da loja.</p></div></div>
+<div class="customer-login-body"><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Minha conta</h1><p class="subtle">Vincule seu Discord para a loja confirmar se você faz parte do servidor da Legendaryz Network.</p>
+{% if ready_here %}
+<form method="post" action="{% url 'customer:start' %}">{% csrf_token %}<button type="submit" class="button primary customer-cta"><img src="{% static 'shop/icons/discord-avatar.png' %}" alt="" width="64" height="64">Entrar com Discord</button></form>
+{% elif canonical_account %}
+<p class="customer-notice info">O login precisa ser iniciado pelo endereço configurado.</p><a class="button primary customer-cta" href="{{ canonical_account }}">Abrir área do cliente</a>
+{% else %}
+<p class="customer-notice info"><strong>Login ainda não configurado.</strong> A vitrine continua disponível normalmente.</p>
+{% endif %}
+<p class="customer-micro">Você autoriza o acesso direto no Discord. A loja não solicita sua senha nem seu e-mail.</p>
+<div class="customer-login-links"><a href="{% url 'catalog' %}">← Voltar à loja</a><a href="{% url 'team_panel:dashboard' %}">Painel da equipe</a></div>
+</div>
+</div>
+{% else %}
+<header class="customer-title"><div><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Minha conta</h1><p class="subtle">Acompanhe seu Discord e o vínculo com a comunidade.</p></div>
+<form method="post" action="{% url 'customer:logout' %}">{% csrf_token %}<button class="button secondary" type="submit">Sair da conta</button></form></header>
+<div class="customer-grid">
+<section class="customer-card customer-profile" aria-labelledby="customer-profile-title">
+<p class="eyebrow">DISCORD VINCULADO</p>
+<div class="customer-profile-row">
+<span class="customer-avatar"><span aria-hidden="true">{{ customer.name|slice:":1"|upper }}</span>{% if customer.avatar_url %}<img src="{{ customer.avatar_url }}" alt="" width="128" height="128" referrerpolicy="no-referrer">{% endif %}</span>
+<div><h2 id="customer-profile-title">{{ customer.name }}</h2><p class="subtle">@{{ customer.username }}</p></div>
+</div>
+{% if ready_here %}<form method="post" action="{% url 'customer:start' %}">{% csrf_token %}<button type="submit" class="button secondary">Reverificar Discord</button></form>{% elif canonical_account %}<a class="button secondary" href="{{ canonical_account }}">Abrir no endereço de login</a>{% endif %}
+<p class="customer-micro">Usamos a identificação do perfil e o resultado da verificação no servidor. Não guardamos a senha nem tokens do Discord.</p>
+</section>
+<section class="customer-card customer-membership" aria-labelledby="customer-membership-title">
+<p class="eyebrow">COMUNIDADE</p><h2 id="customer-membership-title">Servidor do Discord</h2>
+{% if membership == 'member' %}<span class="customer-state member">Membro confirmado</span><p class="subtle">Sua conta foi encontrada no servidor da Legendaryz Network.</p>
+{% elif membership == 'outside' %}<span class="customer-state wait">Você ainda não é membro</span><p class="subtle">Entre no servidor da Legendaryz Network com a conta que vinculou e depois toque em “Reverificar Discord”.</p>
+{% elif membership == 'pending' %}<span class="customer-state wait">Entrada pendente</span><p class="subtle">Conclua as etapas de entrada no próprio servidor e depois volte para reverificar.</p>
+{% elif needs_check %}<span class="customer-state unknown">Verificação precisa ser atualizada</span><p class="subtle">A conta continua vinculada. Faça uma nova verificação para confirmar se ela está no servidor.</p>
+{% else %}<span class="customer-state unknown">Participação não confirmada</span><p class="subtle">O Discord não confirmou a participação desta vez. Isso não significa que você esteja fora do servidor. Tente reverificar.</p>{% endif %}
+{% if discord_invite and membership != 'member' %}<a class="button primary customer-invite" href="{{ discord_invite }}" target="_blank" rel="noopener noreferrer">Entrar no servidor <span aria-hidden="true">↗</span></a>
+{% elif membership == 'outside' or membership == 'pending' %}<p class="customer-micro">O convite oficial ainda não foi configurado na loja.</p>{% endif %}
+{% if customer.checked_at and not needs_check %}<p class="customer-micro">Última verificação: {{ customer.checked_at|date:"d/m/Y" }} às {{ customer.checked_at|date:"H:i" }}.</p>{% endif %}
+</section>
+<section class="customer-card customer-orders"><div><p class="eyebrow">MINECRAFT</p><h2>{% if customer.minecraft_link %}{{ customer.minecraft_link.player_name }}{% else %}Vincule seu jogador{% endif %}</h2><p class="subtle">{% if customer.minecraft_link %}Nick confirmado dentro do servidor.{% else %}Confirme a conta no jogo, sem mudar seu nome.{% endif %}</p></div><a class="button secondary" href="{% url 'customer:minecraft' %}">{% if customer.minecraft_link %}Ver vínculo{% else %}Vincular Minecraft{% endif %}</a></section>
+<section class="customer-card customer-orders"><div><p class="eyebrow">PEDIDOS</p><h2>Minhas compras</h2><p class="subtle">Consulte valores, itens e status de pagamento e entrega.</p></div><a class="button secondary" href="{% url 'customer:orders' %}">Ver compras</a></section>
+<section class="customer-card customer-orders"><div><p class="eyebrow">CONTA</p><h2>Dados e segurança</h2><p class="subtle">Edite seu e-mail de contato ou veja onde trocar a senha do Discord.</p></div><a class="button secondary" href="{% url 'customer:contact' %}">Gerenciar dados</a></section>
+</div>
+{% endif %}
+</section>
+{% endblock %}

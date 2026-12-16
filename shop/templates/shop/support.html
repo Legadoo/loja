@@ -1,0 +1,9 @@
+{% extends 'shop/base.html' %}{% load static %}
+{% block title %}Suporte | Legendaryz Network{% endblock %}
+{% block main %}<section class="wrap page support"><p class="eyebrow">CENTRAL DE AJUDA</p><h1>Como podemos ajudar?</h1><p class="subtle">Encontre respostas rápidas sobre a loja e a comunidade.</p><label class="search field faq-search"><img class="pdf-icon" src="{% static 'shop/icons/support-search.png' %}" alt="" aria-hidden="true" width="64" height="64"><input id="faq-search" type="search" placeholder="Pesquisar na central de ajuda..." aria-label="Pesquisar na central de ajuda"></label><div class="faq-list" id="faq-list">
+<details><summary>Como faço um pedido?</summary><p>No momento, o checkout está indisponível. Você pode consultar o catálogo e guardar itens no carrinho.</p></details>
+<details><summary>Como entro com meu Discord?</summary><p>Abra <a href="{% url 'customer:home' %}">Minha conta</a>, selecione Entrar com Discord e siga as instruções.</p></details>
+<details><summary>Qual é a diferença entre Survival e RankUP?</summary><p>São modos separados da rede. Use os filtros da loja para procurar produtos de cada modo.</p></details>
+<details><summary>Como acesso a comunidade?</summary><p>Confira a <a href="{% url 'discord' %}">página do Discord</a>. Lá você encontra o acesso ao servidor e o status da comunidade.</p></details>
+<p class="subtle" id="faq-empty" hidden>Nenhuma resposta encontrada.</p>
+</div></section>{% endblock %}

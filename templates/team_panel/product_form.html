@@ -1,0 +1,31 @@
+{% extends 'team_panel/base.html' %}{% load static %}
+{% block title %}{% if product %}Editar produto{% else %}Novo produto{% endif %}{% endblock %}
+{% block breadcrumb %}Catálogo / {% if product %}Editar{% else %}Novo produto{% endif %}{% endblock %}
+{% block content %}
+<a class="cp-return" href="{% url 'team_panel:dashboard' %}">← Voltar aos produtos</a>
+<div class="cp-heading cp-edit-heading"><div><p class="eyebrow">CATÁLOGO DA LOJA</p><h1>{% if product %}Editar produto{% else %}Novo produto{% endif %}</h1><p class="subtle">{% if product %}{{ product.name }}{% else %}Preencha os dados e decida quando mostrar o item na loja.{% endif %}</p></div><span class="cp-state {% if product.active %}live{% else %}draft{% endif %}">{% if product.active %}Publicado{% else %}Rascunho{% endif %}</span></div>
+<form method="post" enctype="multipart/form-data" class="cp-edit-form">{% csrf_token %}
+{% if form.errors %}<div class="cp-message error" role="alert"><strong>Revise os campos indicados antes de salvar.</strong>{{ form.non_field_errors }}</div>{% endif %}
+<div class="cp-form-grid"><div class="cp-form-main">
+<section class="cp-surface cp-form-card" aria-labelledby="identidade"><div class="cp-form-title"><p class="eyebrow">01 · CADASTRO</p><h2 id="identidade">Dados do produto</h2></div>
+{% include 'team_panel/field.html' with field=form.name %}
+{% include 'team_panel/field.html' with field=form.description %}
+<div class="cp-field-grid">{% include 'team_panel/field.html' with field=form.category %}{% include 'team_panel/field.html' with field=form.realm %}</div>
+{% if form.slug %}<details class="cp-advanced"><summary>Identificador do link</summary>{% include 'team_panel/field.html' with field=form.slug %}</details>{% endif %}
+</section>
+<section class="cp-surface cp-form-card" aria-labelledby="precos"><div class="cp-form-title"><p class="eyebrow">02 · VALORES</p><h2 id="precos">Preço e promoção</h2></div>
+<div class="cp-field-grid">{% include 'team_panel/field.html' with field=form.price %}{% include 'team_panel/field.html' with field=form.old_price %}</div>
+<fieldset class="cp-cash-fields" data-cash-fields><legend>Pacote de Cash</legend><p class="cp-help">Preencha somente quando a categoria for Cash.</p><div class="cp-field-grid">{% include 'team_panel/field.html' with field=form.cash_amount %}{% include 'team_panel/field.html' with field=form.cash_bonus %}</div></fieldset>
+</section></div>
+<div class="cp-form-side">
+<section class="cp-surface cp-form-card" aria-labelledby="visual"><div class="cp-form-title"><p class="eyebrow">03 · VITRINE</p><h2 id="visual">Imagem e destaque</h2></div>
+<div class="cp-image-preview"><img id="cp-cover-preview" {% if product.image_url %}src="{{ product.image_url }}"{% else %}hidden{% endif %} alt="Prévia da imagem do produto" width="420" height="236"><span id="cp-cover-empty" {% if product.image_url %}hidden{% endif %}>Prévia da imagem</span></div>
+{% include 'team_panel/field.html' with field=form.image %}
+{% include 'team_panel/field.html' with field=form.badge %}
+{% include 'team_panel/field.html' with field=form.featured %}
+{% include 'team_panel/field.html' with field=form.popularity %}
+</section>
+<aside class="cp-surface cp-publication cp-form-card"><p class="eyebrow">PUBLICAÇÃO</p><h2>Visibilidade</h2><p class="subtle">{% if product.active %}As alterações de um item publicado aparecem na loja ao salvar. Para ocultá-lo, use “Retirar da vitrine” na lista.{% else %}Um rascunho só aparece aqui. Use “Salvar e publicar” quando estiver pronto para exibi-lo na loja.{% endif %}</p>{% if product.active %}<a href="{{ product.get_absolute_url }}" class="cp-return">Ver página do produto →</a>{% endif %}</aside>
+</div></div>
+<div class="cp-savebar"><a class="button secondary" href="{% url 'team_panel:dashboard' %}">Cancelar</a><div class="cp-actions"><button type="submit" name="action" value="save" class="button {% if product.active %}primary{% else %}secondary{% endif %}">{% if product.active %}Salvar alterações{% else %}Salvar rascunho{% endif %}</button>{% if not product.active %}<button type="submit" name="action" value="publish" class="button primary">Salvar e publicar</button>{% endif %}</div></div>
+</form>{% endblock %}

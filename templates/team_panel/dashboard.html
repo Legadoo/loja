@@ -1,0 +1,29 @@
+{% extends 'team_panel/base.html' %}{% load static %}
+{% block title %}Produtos{% endblock %}
+{% block content %}
+<div class="cp-heading"><div><p class="eyebrow">CATÁLOGO DA LOJA</p><h1>Gerenciar produtos</h1><p class="subtle">Cadastre, edite e escolha o que aparece na vitrine.</p></div><a class="button primary cp-add" href="{% url 'team_panel:product_create' %}"><img class="pdf-icon" src="{% static 'shop/icons/plus.png' %}" alt="" width="64" height="64"> Novo produto</a></div>
+<div class="cp-metrics" aria-label="Resumo do catálogo">
+<div class="cp-metric"><span class="cp-metric-label"><img src="{% static 'shop/icons/header-bag.png' %}" alt="" width="18" height="18"> Produtos</span><strong>{{ stats.total|default:0 }}</strong><small>Total no catálogo</small></div>
+<div class="cp-metric"><span class="cp-metric-label"><img src="{% static 'shop/icons/check.png' %}" alt="" width="18" height="18"> Publicados</span><strong>{{ stats.published|default:0 }}</strong><small>Visíveis na loja</small></div>
+<div class="cp-metric"><span class="cp-metric-label"><img src="{% static 'shop/icons/feature-delivery.png' %}" alt="" width="18" height="18"> Rascunhos</span><strong>{{ stats.drafts|default:0 }}</strong><small>Fora da vitrine</small></div>
+</div>
+<section class="cp-list cp-surface" id="catalogo" aria-labelledby="cp-catalogo-titulo">
+<div class="cp-list-title"><div><h2 id="cp-catalogo-titulo">Produtos cadastrados</h2><p class="subtle">Encontre um item e altere a publicação sem sair da lista.</p></div></div>
+<form method="get" action="{% url 'team_panel:dashboard' %}" class="cp-filters" aria-label="Filtrar produtos">
+<label class="cp-search"><span class="cp-vh">Buscar produtos</span><img src="{% static 'shop/icons/catalog-search.png' %}" alt="" width="19" height="19"><input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome ou identificador..."></label>
+<label><span class="cp-vh">Status</span><select name="status"><option value="" {% if not status %}selected{% endif %}>Todos os status</option><option value="published" {% if status == 'published' %}selected{% endif %}>Publicados</option><option value="draft" {% if status == 'draft' %}selected{% endif %}>Rascunhos</option></select></label>
+<label><span class="cp-vh">Categoria</span><select name="category"><option value="">Todas as categorias</option>{% for value,label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label><span class="cp-vh">Servidor</span><select name="realm"><option value="">Todos os servidores</option>{% for value,label in realms %}<option value="{{ value }}" {% if realm == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button type="submit" class="button secondary cp-small">Filtrar</button>
+</form>
+<div class="cp-product-table">
+<table><thead><tr><th scope="col">Produto</th><th scope="col">Preço</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody>
+{% for p in products %}<tr>
+<td class="cp-col-product"><div class="cp-product"><a class="cp-thumb" href="{% url 'team_panel:product_edit' p.pk %}" aria-label="Editar {{ p.name }}">{% if p.image_url %}<img src="{{ p.image_url }}" loading="lazy" width="56" height="56" alt="">{% else %}<img class="cp-thumb-mark" src="{% static 'shop/icons/discord-avatar.png' %}" width="64" height="64" alt="">{% endif %}</a><div><a class="cp-product-name" href="{% url 'team_panel:product_edit' p.pk %}">{{ p.name }}</a><small>{{ p.get_realm_display }} · {{ p.get_category_display }}</small></div></div></td>
+<td class="cp-col-price"><strong>{{ p.price_brl }}</strong>{% if p.old_price_brl %}<del>{{ p.old_price_brl }}</del>{% endif %}</td>
+<td class="cp-col-status">{% if p.active %}<span class="cp-state live">Publicado</span>{% else %}<span class="cp-state draft">Rascunho</span>{% endif %}{% if p.featured %}<small class="cp-featured">Em destaque</small>{% endif %}</td>
+<td class="cp-col-actions"><div class="cp-actions"><a class="button secondary cp-small" href="{% url 'team_panel:product_edit' p.pk %}">Editar</a><form method="post" action="{% url 'team_panel:product_publish' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="{% if p.active %}unpublish{% else %}publish{% endif %}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="category" value="{{ category }}"><input type="hidden" name="realm" value="{{ realm }}"><button type="submit" aria-label="{% if p.active %}Retirar {{ p.name }} da vitrine{% else %}Publicar {{ p.name }}{% endif %}" class="button cp-small {% if p.active %}cp-quiet{% else %}primary{% endif %}">{% if p.active %}Retirar da vitrine{% else %}Publicar{% endif %}</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="4" class="cp-empty"><h3>Nenhum produto encontrado</h3><p class="subtle">Limpe os filtros ou cadastre um novo item.</p><a class="button secondary cp-small" href="{% url 'team_panel:dashboard' %}">Limpar filtros</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="cp-pagination" aria-label="Páginas de produtos">{% if page_obj.has_previous %}<a class="button secondary cp-small" href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;realm={{ realm|urlencode }}&amp;page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="button secondary cp-small" href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;realm={{ realm|urlencode }}&amp;page={{ page_obj.next_page_number }}">Próxima →</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

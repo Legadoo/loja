@@ -16,9 +16,9 @@ from django.contrib import messages
 
 from customers.discord_config import get_config
 from customers.minecraft_link import _discord_ok, _get_customer
-from customers.models import CustomerOrder, CustomerOrderItem, DiscordCustomer
+from customers.models import CustomerOrder, CustomerOrderItem, DiscordCustomer, MinecraftLink
 from .models import Product
-from . import mercado_pago, mercado_pago_orders
+from . import mercado_pago, mercado_pago_orders, mercado_pago_live, live_checkout
 
 CART = "lgz_checkout_cart"
 RECEIPT = "lgz_checkout_receipt"
@@ -38,8 +38,13 @@ def test_mode(request):
     return "local_test" if os.getenv("LGZ_STORE_LOCAL_SIMULATOR") == "1" else ""
 
 
+def checkout_mode(request):
+    return "mp_live" if live_checkout.enabled(request) else test_mode(request)
+
+
 def storefront_checkout(request):
-    return {"checkout_available": bool(test_mode(request))}
+    mode = checkout_mode(request)
+    return {"checkout_available": bool(mode), "live_checkout_available": mode == "mp_live"}
 
 
 def _parse_cart(value):
@@ -77,7 +82,7 @@ def _eligible(customer):
 
 
 def _render_review(request, *, error="", status=200):
-    mode = test_mode(request)
+    mode = checkout_mode(request)
     if not mode:
         raise Http404
     cart = request.session.get(CART, [])
@@ -102,7 +107,7 @@ def _render_review(request, *, error="", status=200):
 @csrf_protect
 @require_POST
 def start(request):
-    if not test_mode(request):
+    if not checkout_mode(request):
         raise Http404
     raw = request.POST.get("items", "")
     try:
@@ -124,7 +129,7 @@ def review(request):
 @csrf_protect
 @require_POST
 def confirm(request):
-    mode = test_mode(request)
+    mode = checkout_mode(request)
     if not mode:
         raise Http404
     customer = _get_customer(request)
@@ -156,7 +161,14 @@ def confirm(request):
             total = _total(lines)
             if not cart or len(lines) != len(cart) or not 0 < total <= 9999999999 or quote["lines"] != _snapshot(lines):
                 return _render_review(request, error="O carrinho ou os preços mudaram. Revise o resumo antes de confirmar.", status=409)
-            order = CustomerOrder.objects.create(customer=customer, amount=total, checkout_key=key, checkout_backend=mode)
+            delivery = {}
+            if mode == "mp_live":
+                link = MinecraftLink.objects.select_for_update().filter(customer=customer).first()
+                if link is None:
+                    return _render_review(request, error="Não foi possível confirmar seu jogador vinculado.", status=403)
+                delivery = {"delivery_player_uuid": link.player_uuid, "delivery_nickname": link.player_name}
+            order = CustomerOrder.objects.create(customer=customer, amount=total, checkout_key=key,
+                                                 checkout_backend=mode, **delivery)
             CustomerOrderItem.objects.bulk_create([
                 CustomerOrderItem(order=order, product_name=p.name, quantity=q, unit_price=p.price) for p, q in lines
             ])
@@ -250,3 +262,23 @@ def mp_action(request, reference, action):
         except mercado_pago.ProviderError:
             messages.error(request, "Não foi possível validar a operação de teste no Mercado Pago. Confira a configuração ou tente de novo.")
     return redirect("customer:order_detail", reference=reference)
+
+
+@never_cache
+@csrf_protect
+@require_POST
+def pay_live(request, reference):
+    if not live_checkout.enabled(request):
+        raise Http404
+    order = _own_order(request, reference, "mp_live")
+    if order.payment_status == CustomerOrder.Payment.PENDING:
+        if not _eligible(order.customer) or not MinecraftLink.objects.filter(
+                customer=order.customer, player_uuid=order.delivery_player_uuid).exists():
+            messages.error(request, "Não foi possível confirmar sua conta e o jogador deste pedido. Não faça outro pagamento se já pagou.")
+        else:
+            try:
+                return redirect(live_checkout.prepare(order, request))
+            except mercado_pago_live.LivePaymentError:
+                messages.error(request, "Não foi possível abrir o pagamento. Se já pagou, não pague novamente.")
+    return redirect("customer:order_detail", reference=reference)
+

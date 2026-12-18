@@ -8,7 +8,7 @@ from uuid import UUID
 from django.conf import settings
 from django.core.exceptions import RequestDataTooBig
 from django.db import IntegrityError, OperationalError, transaction
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
@@ -30,9 +30,23 @@ RECENT_DISCORD = timedelta(minutes=15)
 ISSUE_PAUSE = timedelta(seconds=8)
 LOOPBACK = {"127.0.0.1","::1"}
 
+def minecraft_login_required():
+    return getattr(settings, "LGZ_MINECRAFT_LOGIN_REQUIRED", False) is True
+
+
 def _get_customer(request):
     pk = request.session.get(CUSTOMER_SESSION)
-    return DiscordCustomer.objects.filter(pk=pk).first() if type(pk)==int else None
+    if type(pk) is not int:
+        return None
+    query = DiscordCustomer.objects.filter(pk=pk)
+    if minecraft_login_required():
+        link_id = request.session.get("lgz_minecraft_login_link")
+        query = query.filter(minecraft_link__pk=link_id) if type(link_id) is int else query.none()
+    customer = query.first()
+    if customer is None:
+        request.session.pop(CUSTOMER_SESSION, None)
+        request.session.pop("lgz_minecraft_login_link", None)
+    return customer
 
 def _discord_ok(customer, cfg, now):
     return bool(customer and cfg and customer.guild_id==cfg.guild_id
@@ -60,6 +74,8 @@ def _display(request, customer, *, code=None, message=None, status=200):
 @never_cache
 @require_GET
 def page(request):
+    if minecraft_login_required():
+        raise Http404
     return _display(request,_get_customer(request))
 
 @never_cache
@@ -67,6 +83,8 @@ def page(request):
 @require_POST
 @sensitive_variables("code")
 def issue(request):
+    if minecraft_login_required():
+        raise Http404
     customer=_get_customer(request)
     now=timezone.now()
     cfg=get_config()
@@ -107,6 +125,8 @@ def _safe_transport(request):
 @require_POST
 @sensitive_variables("key","provided","body","code")
 def redeem(request):
+    if minecraft_login_required():
+        raise Http404
     if not _safe_transport(request):
         return _result("secure_transport_required",403)
     key=bridge_key()

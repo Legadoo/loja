@@ -1,4 +1,4 @@
-"""Confirmação de produção: somente leitura no provedor; sem checkout ou entrega."""
+"""Confirmação de produção: validação de conta e pagamento; sem cobrança direta ou entrega."""
 import json
 import os
 import re
@@ -35,8 +35,19 @@ def _configuration():
 
 @sensitive_variables("token", "request", "body", "data")
 def _get(path, token):
-    request = Request(API + path, headers={"Authorization": "Bearer " + token,
-                                          "Accept": "application/json"}, method="GET")
+    return _request(path, token)
+
+
+@sensitive_variables("token", "payload")
+def _post_preference(token, payload):
+    return _request("/checkout/preferences", token, payload)
+
+
+@sensitive_variables("token", "payload", "request", "body", "data")
+def _request(path, token, payload=None):
+    request = Request(API + path, data=json.dumps(payload).encode("utf-8") if payload is not None else None,
+        headers={"Authorization": "Bearer " + token, "Accept": "application/json",
+                 "Content-Type": "application/json"}, method="POST" if payload is not None else "GET")
     try:
         with build_opener(NoRedirect()).open(request, timeout=8) as response:
             body = response.read(524289)

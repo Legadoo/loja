@@ -1,10 +1,10 @@
 {% extends 'shop/base.html' %}{% load static %}
-{% block title %}Revisar pedido de teste | Legendaryz Network{% endblock %}
+{% block title %}Revisar pedido{% if mode != 'mp_live' %} de teste{% endif %} | Legendaryz Network{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'shop/customer.css' %}"><meta name="robots" content="noindex,nofollow">{% endblock %}
 {% block main %}
 <section class="wrap page customer-page">
   <a class="customer-back" href="{% url 'catalog' %}">‹ Voltar à loja</a>
-  <header class="customer-title"><div><p class="eyebrow">AMBIENTE DE TESTE</p><h1>Revise seu pedido</h1><p class="subtle">Nenhuma cobrança real. Nenhum item será entregue no Minecraft.</p></div></header>
+  <header class="customer-title"><div><p class="eyebrow">{% if mode == 'mp_live' %}CHECKOUT{% else %}AMBIENTE DE TESTE{% endif %}</p><h1>Revise seu pedido</h1><p class="subtle">{% if mode == 'mp_live' %}Você pagará no ambiente seguro do Mercado Pago.{% else %}Nenhuma cobrança real. Nenhum item será entregue no Minecraft.{% endif %}</p></div></header>
   {% if messages %}<div class="customer-notices" aria-live="polite">{% for message in messages %}<p class="customer-notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
   {% if error %}<p role="alert" class="subtle">{{ error }}</p>{% endif %}
   <div class="customer-grid">
@@ -22,8 +22,8 @@
         <p class="subtle">{% if not customer %}Entre com o Discord{% else %}Reverifique seu Discord{% endif %} e confirme sua participação no servidor Legendaryz para continuar. Seu carrinho fica salvo.</p>
         <form method="post" action="{% url 'customer:start' %}">{% csrf_token %}<input type="hidden" name="checkout" value="1"><button class="button primary customer-invite" type="submit">{% if customer %}Reverificar Discord{% else %}Entrar com Discord{% endif %}</button></form>
       {% else %}
-        <p class="subtle">Pedido em nome de <strong>{{ customer.name }}</strong>. {% if mode == 'mp_orders' %}Use somente dados de teste para a homologação do Mercado Pago.{% elif mode == 'mp_test' %}Use somente a conta e os dados de teste do Mercado Pago.{% else %}Você poderá simular o pagamento aqui mesmo, sem informar cartão ou Pix.{% endif %}</p>
-        <form method="post" action="{% url 'checkout_confirm' %}">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote }}"><button type="submit" class="button primary customer-invite">Criar pedido de teste</button></form>
+        <p class="subtle">Pedido em nome de <strong>{{ customer.name }}</strong>. {% if mode == 'mp_live' %}A loja confirma o pagamento após a validação pelo Mercado Pago.{% elif mode == 'mp_orders' %}Use somente dados de teste para a homologação do Mercado Pago.{% elif mode == 'mp_test' %}Use somente a conta e os dados de teste do Mercado Pago.{% else %}Você poderá simular o pagamento aqui mesmo, sem informar cartão ou Pix.{% endif %}</p>
+        <form method="post" action="{% url 'checkout_confirm' %}">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote }}"><button type="submit" class="button primary customer-invite">Criar pedido{% if mode != 'mp_live' %} de teste{% endif %}</button></form>
       {% endif %}
     </section>
   </div>

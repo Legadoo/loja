@@ -1,6 +1,7 @@
 import base64
 import hashlib
 from datetime import timedelta
+from uuid import UUID
 from urllib.parse import parse_qs,urlsplit
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ from django.utils import timezone
 
 from . import provider
 from .discord_config import DISCORD_LOCAL_CALLBACK,DiscordConfig,build_config,valid_invite
-from .models import DiscordCustomer
+from .models import DiscordCustomer, MinecraftLink
 
 CONFIG=DiscordConfig("100000000000000001","test-config-secret-only", "100000000000000002",DISCORD_LOCAL_CALLBACK, "https://discord.gg/test-invite")
 PROFILE={"discord_id":"100000000000000003","username":"teste-cliente","display_name":"Cliente Exemplo","avatar_hash":""}
@@ -53,6 +54,29 @@ class CustomerFlowTests(TestCase):
         self.assertNotIn("transient-api-access-token",str(dict(self.client.session)))
         self.assertNotContains(reply,"single-use-authorization-code")
         return reply
+
+    @override_settings(LGZ_MINECRAFT_LOGIN_REQUIRED=True)
+    def test_link_only_login_and_revocation(self):
+        denied = self.login_customer("member")
+        self.assertContains(denied, "mesmo Discord vinculado")
+        self.assertNotIn("lgz_discord_customer", self.client.session)
+        customer = DiscordCustomer.objects.get(discord_id=PROFILE["discord_id"])
+        link = MinecraftLink.objects.create(customer=customer,
+            player_uuid=UUID("b7205730-45d4-4d96-a2f8-813791497ea8"),
+            player_name="JogadorTeste", verified_at=timezone.now())
+        allowed = self.login_customer("member")
+        self.assertContains(allowed, "JogadorTeste")
+        self.assertNotContains(allowed, "Ver vínculo")
+        self.assertEqual(self.client.session["lgz_discord_customer"], customer.pk)
+        self.assertEqual(self.client.get(reverse("customer:minecraft")).status_code, 404)
+        self.assertEqual(self.client.post(reverse("customer:minecraft_issue")).status_code, 404)
+        link.delete()
+        MinecraftLink.objects.create(customer=customer,
+            player_uuid=UUID("1f2f49c7-24f0-4bea-8466-e5b580b8566d"),
+            player_name="JogadorNovo", verified_at=timezone.now())
+        purchases = self.client.get(reverse("customer:orders"), follow=True)
+        self.assertContains(purchases, "Entrar com Discord")
+        self.assertNotIn("lgz_discord_customer", self.client.session)
 
     def test_member_has_separate_identity_and_no_tokens(self):
         result=self.login_customer("member")

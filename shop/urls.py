@@ -1,7 +1,9 @@
 from django.urls import path
-from . import views, checkout
+from . import views, checkout, live_webhook
 
 urlpatterns = [
+    path("pagamentos/mercado-pago/<uuid:reference>/pagar/", checkout.pay_live, name="mp_live_pay"),
+    path("pagamentos/mercado-pago/webhook/", live_webhook.payment_webhook, name="mp_live_webhook"),
     path("", views.home, name="home"),
     path("loja/", views.catalog, name="catalog"),
     path("cash/", views.cash, name="cash"),

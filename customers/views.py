@@ -16,7 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import provider
 from .discord_config import get_config, invite_url
-from .models import DiscordCustomer
+from .models import DiscordCustomer, MinecraftLink
+from .minecraft_link import _get_customer, minecraft_login_required
 
 _FLOW = "lgz_discord_oauth"
 _CUSTOMER = "lgz_discord_customer"
@@ -42,8 +43,7 @@ def _go_account():
 @require_GET
 def account(request):
     cfg=get_config()
-    uid=request.session.get(_CUSTOMER)
-    customer=DiscordCustomer.objects.filter(pk=uid).first() if isinstance(uid,int) else None
+    customer=_get_customer(request)
     ready_here=bool(cfg and _same_origin(request,cfg))
     stale=True
     if customer and cfg and customer.guild_id==cfg.guild_id and customer.checked_at:
@@ -51,7 +51,7 @@ def account(request):
     status=customer.membership if customer and not stale else DiscordCustomer.Membership.UNKNOWN
     needs_check=bool(customer and stale)
     return _privacy(render(request,"customers/account.html",{
-        "customer":customer,"membership":status,"needs_check":needs_check,
+        "customer":customer,"membership":status,"needs_check":needs_check,"minecraft_required":minecraft_login_required(),
         "configured":bool(cfg),"ready_here":ready_here,
         "canonical_account":cfg.origin+reverse("customer:home") if cfg and not ready_here else "",
         "discord_invite":invite_url(),
@@ -114,8 +114,21 @@ def callback(request):
             "guild_id":cfg.guild_id,"membership":status,"checked_at":timezone.now(),
         },
     )
+    request.session.pop("lgz_minecraft_login_link", None)
+    link_id = (MinecraftLink.objects.filter(customer=customer).values_list("pk", flat=True).first()
+               if minecraft_login_required() else None)
+    if minecraft_login_required() and (status != DiscordCustomer.Membership.VERIFIED or link_id is None):
+        request.session.pop(_CUSTOMER, None)
+        request.session.cycle_key()
+        if status == DiscordCustomer.Membership.VERIFIED:
+            messages.info(request, "Entre com o mesmo Discord vinculado ao seu jogador na Legendaryz Network.")
+        else:
+            messages.info(request, "Não foi possível confirmar sua participação na Legendaryz Network.")
+        return _go_account()
     request.session.cycle_key()
     request.session[_CUSTOMER]=customer.pk
+    if link_id is not None:
+        request.session["lgz_minecraft_login_link"]=link_id
     if status==DiscordCustomer.Membership.VERIFIED:
         messages.success(request,"Discord vinculado e participação no servidor confirmada.")
     elif status==DiscordCustomer.Membership.UNKNOWN:
@@ -130,6 +143,7 @@ def callback(request):
 def signout(request):
     needed=any(k in request.session for k in (_CUSTOMER,_FLOW))
     request.session.pop(_CUSTOMER,None)
+    request.session.pop("lgz_minecraft_login_link",None)
     request.session.pop(_FLOW,None)
     request.session.pop("lgz_checkout_cart",None)
     request.session.pop("lgz_checkout_receipt",None)

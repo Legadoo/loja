@@ -7,7 +7,7 @@
 {% if not customer %}
 <div class="customer-login">
 <div class="customer-scene"><div><p class="eyebrow">LEGENDARYZ NETWORK</p><p class="customer-scene-title">Sua jornada começa aqui.</p><p>Uma conta para acompanhar seu vínculo com a comunidade da loja.</p></div></div>
-<div class="customer-login-body"><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Minha conta</h1><p class="subtle">Vincule seu Discord para a loja confirmar se você faz parte do servidor da Legendaryz Network.</p>
+<div class="customer-login-body"><p class="eyebrow">ÁREA DO CLIENTE</p><h1>Minha conta</h1><p class="subtle">{% if minecraft_required %}Entre com o Discord vinculado à sua conta do Minecraft.{% else %}Vincule seu Discord para a loja confirmar se você faz parte do servidor da Legendaryz Network.{% endif %}</p>
 {% if ready_here %}
 <form method="post" action="{% url 'customer:start' %}">{% csrf_token %}<button type="submit" class="button primary customer-cta"><img src="{% static 'shop/icons/discord-avatar.png' %}" alt="" width="64" height="64">Entrar com Discord</button></form>
 {% elif canonical_account %}
@@ -43,7 +43,7 @@
 {% elif membership == 'outside' or membership == 'pending' %}<p class="customer-micro">O convite oficial ainda não foi configurado na loja.</p>{% endif %}
 {% if customer.checked_at and not needs_check %}<p class="customer-micro">Última verificação: {{ customer.checked_at|date:"d/m/Y" }} às {{ customer.checked_at|date:"H:i" }}.</p>{% endif %}
 </section>
-<section class="customer-card customer-orders"><div><p class="eyebrow">MINECRAFT</p><h2>{% if customer.minecraft_link %}{{ customer.minecraft_link.player_name }}{% else %}Vincule seu jogador{% endif %}</h2><p class="subtle">{% if customer.minecraft_link %}Nick confirmado dentro do servidor.{% else %}Confirme a conta no jogo, sem mudar seu nome.{% endif %}</p></div><a class="button secondary" href="{% url 'customer:minecraft' %}">{% if customer.minecraft_link %}Ver vínculo{% else %}Vincular Minecraft{% endif %}</a></section>
+<section class="customer-card customer-orders"><div><p class="eyebrow">MINECRAFT</p><h2>{% if customer.minecraft_link %}{{ customer.minecraft_link.player_name }}{% else %}Vincule seu jogador{% endif %}</h2><p class="subtle">{% if customer.minecraft_link %}Nick confirmado dentro do servidor.{% else %}Confirme a conta no jogo, sem mudar seu nome.{% endif %}</p></div>{% if not minecraft_required %}<a class="button secondary" href="{% url 'customer:minecraft' %}">{% if customer.minecraft_link %}Ver vínculo{% else %}Vincular Minecraft{% endif %}</a>{% endif %}</section>
 <section class="customer-card customer-orders"><div><p class="eyebrow">PEDIDOS</p><h2>Minhas compras</h2><p class="subtle">Consulte valores, itens e status de pagamento e entrega.</p></div><a class="button secondary" href="{% url 'customer:orders' %}">Ver compras</a></section>
 <section class="customer-card customer-orders"><div><p class="eyebrow">CONTA</p><h2>Dados e segurança</h2><p class="subtle">Edite seu e-mail de contato ou veja onde trocar a senha do Discord.</p></div><a class="button secondary" href="{% url 'customer:contact' %}">Gerenciar dados</a></section>
 </div>

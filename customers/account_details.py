@@ -55,9 +55,9 @@ def order_detail(request,reference):
     customer=_get_customer(request)
     if customer is None:
         return redirect("customer:home")
-    mode = checkout.test_mode(request)
+    mode = checkout.checkout_mode(request)
     purchases = CustomerOrder.objects.filter(customer=customer).prefetch_related("items")
-    if not mode:
+    if mode in ("", "mp_live"):
         purchases = purchases.exclude(checkout_backend__in=("local_test", "mp_test", "mp_orders"))
     purchase=get_object_or_404(purchases,reference=reference)
     checkout_url = ""

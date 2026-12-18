@@ -15,6 +15,11 @@
 <div><dt>Entrega</dt><dd>{{ order.get_delivery_status_display }}</dd></div>
 {% if order.delivery_nickname %}<div><dt>Nick de entrega</dt><dd>{{ order.delivery_nickname }}</dd></div>{% endif %}
 </dl>
+{% if checkout_mode == 'mp_live' and order.checkout_backend == 'mp_live' and order.payment_status == 'pending' %}
+<p class="customer-micro">Se já pagou, não faça outro pagamento. Aguarde a confirmação do Mercado Pago e atualize esta página.</p>
+<form method="post" action="{% url 'mp_live_pay' order.reference %}">{% csrf_token %}<button class="button primary customer-invite" type="submit">Pagar com Mercado Pago</button></form>
+{% endif %}
+
 {% if order.is_test_order %}
 <p class="customer-micro">Este pedido é de teste. Nenhuma cobrança real ou entrega no Minecraft.</p>
 {% if order.payment_status == 'pending' and show_simulator %}
